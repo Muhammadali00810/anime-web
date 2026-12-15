@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AnimeUz</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: system-ui, -apple-system, Roboto, sans-serif; background: #0d0b16; color: #f4f2ff; padding: 16px 16px 32px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .logo { font-size: 24px; font-weight: 800; }
+  .logo b { background: linear-gradient(90deg, #fde047, #fb923c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid #2a2640; background: #17142a; color: #fff; font-size: 16px; outline: none; }
+  input:focus { border-color: #8b5cf6; }
+
+  .hero { margin: 14px 0; padding: 22px 18px; border-radius: 22px; background: linear-gradient(135deg, #7c3aed, #db2777 60%, #f97316); }
+  .hero small { font-size: 12px; font-weight: 700; letter-spacing: 1px; opacity: .85; }
+  .hero h1 { font-size: 26px; margin: 6px 0 14px; }
+  .hero button { background: #fff; color: #3b0764; font-weight: 700; padding: 10px 18px; border-radius: 30px; }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .chip { flex-shrink: 0; padding: 8px 16px; border-radius: 30px; background: #17142a; border: 1px solid #2a2640; font-size: 14px; }
+  .chip.on { background: #8b5cf6; border-color: #8b5cf6; font-weight: 700; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .card { background: #17142a; border-radius: 18px; overflow: hidden; cursor: pointer; animation: up .4s ease both; transition: transform .15s; }
+  .card:active { transform: scale(.96); }
+  .poster { aspect-ratio: 3/4; position: relative; display: flex; align-items: center; justify-content: center; font-size: 58px; background-size: cover; background-position: center; }
+  .rate { position: absolute; top: 8px; left: 8px; background: #000a; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+  .fav { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%; background: #000a; font-size: 16px; }
+  .info { padding: 10px; }
+  .info h3 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info p { font-size: 12px; color: #a39dc4; margin-top: 3px; }
+  .empty { grid-column: 1/-1; text-align: center; color: #a39dc4; padding: 40px 0; }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } }
+
+  .overlay { position: fixed; inset: 0; background: #000b; opacity: 0; pointer-events: none; transition: .25s; z-index: 5; display: flex; align-items: flex-end; }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .sheet { width: 100%; max-height: 90vh; overflow-y: auto; background: #17142a; border-radius: 26px 26px 0 0; padding: 18px; transform: translateY(100%); transition: .3s; }
+  .show .sheet { transform: none; }
+  .banner { height: 150px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 70px; background-size: cover; background-position: center; }
+  .sheet h2 { margin: 14px 0 4px; }
+  .sheet .meta { color: #a39dc4; font-size: 14px; }
+  .sheet .desc { margin: 12px 0 18px; line-height: 1.5; font-size: 15px; }
+  .watch { width: 100%; padding: 15px; border-radius: 16px; font-weight: 800; font-size: 16px; background: linear-gradient(90deg, #8b5cf6, #db2777); }
+  .close { width: 100%; padding: 12px; background: none; color: #a39dc4; margin-top: 6px; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: 20px; z-index: 10; background: #fff; color: #17142a; padding: 14px; border-radius: 14px; text-align: center; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; }
+  .toast.show { opacity: 1; }
+
+  /* ===== JONLI FON ===== */
+  html { background: #2a1466; }
+  body { background: transparent; }
+  .bg { position: fixed; inset: -50%; z-index: -2; background: linear-gradient(125deg, #312e81, #7c3aed, #db2777, #2563eb, #0891b2, #312e81); background-size: 300% 300%; animation: oqim 14s ease infinite; }
+  #yulduz { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  @keyframes oqim { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  input, .chip, .card { background-color: #17142ab8; border-color: #ffffff30; }
+  .chip.on { background-color: #fff; color: #3b0764; border-color: #fff; }
+  .info p, input::placeholder { color: #ddd8f5; }
+  .hero { background: #ffffff22; border: 1px solid #ffffff40; }
+
+  /* ===== VIDEO FON ===== */
+  html { background: #1a0409; }
+  #fon { position: fixed; top: 0; left: 0; width: 100%; height: min(100vw, 70vh); object-fit: cover; object-position: center top; z-index: -3; }
+  .shade { position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, transparent 0, transparent calc(min(100vw, 70vh) * .65), #1a0409 min(100vw, 70vh), #3a0a16); }
+  .hero { background: none; border: 0; border-radius: 0; margin: 0 0 14px; padding: max(0px, calc(min(100vw, 70vh) - 190px)) 0 0; text-shadow: 0 2px 8px #000; }
+  .hero button { text-shadow: none; }
+  input, .chip, .card { background-color: #1a0409b8; }
+  .chip.on { background-color: #e11d48; border-color: #e11d48; color: #fff; }
+  .sheet { background: #24070d; }
+  .watch { background: linear-gradient(90deg, #e11d48, #7c3aed); }
+  #search { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<video id="fon" src="fon.mp4" autoplay muted loop playsinline preload="auto"></video>
+<div class="shade"></div>
+<canvas id="yulduz"></canvas>
+
+<header>
+  <div class="logo">Anime<b>Uz</b></div>
+  <button class="chip" id="favBtn">❤️ Sevimlilar</button>
+</header>
+
+<section class="hero">
+  <small>BUGUNGI TAVSIYA</small>
+  <h1 id="heroName"></h1>
+  <button id="heroBtn">▶ Ko'rish</button>
+</section>
+
+<input id="search" placeholder="🔍 Anime qidirish...">
+
+<nav class="chips" id="chips"></nav>
+<main class="grid" id="list"></main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="banner" id="dBanner"></div>
+    <h2 id="dName"></h2>
+    <div class="meta" id="dMeta"></div>
+    <p class="desc" id="dDesc"></p>
+    <button class="watch" id="watch">▶ Qismlarni ko'rish</button>
+    <button class="close" id="close">Yopish</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+/* ===== ANIMELAR RO'YXATI =====
+   id  : bot kodidagi nom bilan bir xil bo'lsin
+   rasm: rasm yuklasangiz "img/naruto.jpg" deb yozing, bo'sh bo'lsa rangli fon chiqadi */
+const animelar = [
+  { id:"naruto", nom:"Naruto", janr:"Jangari", yil:2002, baho:8.4, belgi:"🍥", rang:["#f97316","#7c2d12"], rasm:"",
+    matn:"Qishlog'ining eng kuchli ninjasi bo'lishni orzu qilgan yolg'iz bolaning hikoyasi." },
+  { id:"onepiece", nom:"One Piece", janr:"Sarguzasht", yil:1999, baho:8.7, belgi:"🏴‍☠️", rang:["#0ea5e9","#1e3a8a"], rasm:"",
+    matn:"Qaroqchilar qiroli bo'lish uchun dengizga chiqqan yigit va uning do'stlari." },
+  { id:"aot", nom:"Attack on Titan", janr:"Jangari", yil:2013, baho:9.0, belgi:"⚔️", rang:["#a16207","#27272a"], rasm:"",
+    matn:"Insoniyat devorlar ortida ulkan titanlardan himoyalanib yashaydi." },
+  { id:"deathnote", nom:"Death Note", janr:"Detektiv", yil:2006, baho:8.6, belgi:"📓", rang:["#3f3f46","#09090b"], rasm:"",
+    matn:"Sirli daftarni topib olgan talaba va uning izidan tushgan daho tergovchi." },
+  { id:"demonslayer", nom:"Demon Slayer", janr:"Fantastika", yil:2019, baho:8.5, belgi:"🗡️", rang:["#10b981","#064e3b"], rasm:"",
+    matn:"Singlisini qutqarish uchun iblislarga qarshi kurashga otlangan yigit." },
+  { id:"haikyu", nom:"Haikyu!!", janr:"Sport", yil:2014, baho:8.7, belgi:"🏐", rang:["#f59e0b","#b45309"], rasm:"",
+    matn:"Bo'yi past bo'lsa ham voleybolda yuksaklikka intilgan o'quvchi." },
+];
+
+const $ = id => document.getElementById(id);
+let janr = "Hammasi", faqatSevimli = false, tanlangan = null;
+
+let sevimli = [];
+try { sevimli = JSON.parse(localStorage.getItem("sevimli")) || []; } catch (e) {}
+
+const fon = a => a.rasm ? `url('${a.rasm}')` : `linear-gradient(160deg, ${a.rang[0]}, ${a.rang[1]})`;
+const titra = () => { try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {} };
+
+let vaqt;
+function xabar(matn) {
+  $("toast").textContent = matn;
+  $("toast").classList.add("show");
+  clearTimeout(vaqt);
+  vaqt = setTimeout(() => $("toast").classList.remove("show"), 2800);
+}
+
+function chiqar() {
+  const q = $("search").value.trim().toLowerCase();
+  const natija = animelar.filter(a =>
+    a.nom.toLowerCase().includes(q) &&
+    (janr === "Hammasi" || a.janr === janr) &&
+    (!faqatSevimli || sevimli.includes(a.id)));
+
+  $("list").innerHTML = natija.length ? "" : `<div class="empty">Hech narsa topilmadi 😕</div>`;
+  natija.forEach((a, i) => {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.style.animationDelay = i * 0.05 + "s";
+    el.innerHTML = `
+      <div class="poster" style="background-image:${fon(a)}">
+        ${a.rasm ? "" : a.belgi}
+        <span class="rate">⭐ ${a.baho}</span>
+        <button class="fav">${sevimli.includes(a.id) ? "❤️" : "🤍"}</button>
+      </div>
+      <div class="info"><h3>${a.nom}</h3><p>${a.janr} • ${a.yil}</p></div>`;
+    el.onclick = () => och(a);
+    el.querySelector(".fav").onclick = e => {
+      e.stopPropagation(); titra();
+      sevimli = sevimli.includes(a.id) ? sevimli.filter(x => x !== a.id) : [...sevimli, a.id];
+      try { localStorage.setItem("sevimli", JSON.stringify(sevimli)); } catch (err) {}
+      chiqar();
+    };
+    $("list").appendChild(el);
+  });
+}
+
+function och(a) {
+  titra();
+  tanlangan = a;
+  $("dBanner").style.backgroundImage = fon(a);
+  $("dBanner").textContent = a.rasm ? "" : a.belgi;
+  $("dName").textContent = a.nom;
+  $("dMeta").textContent = `⭐ ${a.baho}  •  ${a.janr}  •  ${a.yil}`;
+  $("dDesc").textContent = a.matn;
+  $("overlay").classList.add("show");
+}
+const yop = () => $("overlay").classList.remove("show");
+
+$("close").onclick = yop;
+$("overlay").onclick = e => { if (e.target === $("overlay")) yop(); };
+
+$("watch").onclick = () => {
+  // sendData faqat pastki klaviatura tugmasidan ochilganda ishlaydi
+  if (tg && tg.platform !== "unknown" && !tg.initData) tg.sendData(tanlangan.id);
+  else xabar("Botga /start yuborib, pastdagi 🎬 Animelar tugmasi orqali oching");
+};
+
+["Hammasi", ...new Set(animelar.map(a => a.janr))].forEach(j => {
+  const b = document.createElement("button");
+  b.className = "chip" + (j === janr ? " on" : "");
+  b.textContent = j;
+  b.onclick = () => {
+    janr = j; titra();
+    document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("on", c === b));
+    chiqar();
+  };
+  $("chips").appendChild(b);
+});
+
+$("favBtn").onclick = () => {
+  faqatSevimli = !faqatSevimli;
+  $("favBtn").classList.toggle("on", faqatSevimli);
+  chiqar();
+};
+$("search").oninput = chiqar;
+
+const kun = animelar[new Date().getDate() % animelar.length];
+$("heroName").textContent = kun.nom;
+$("heroBtn").onclick = () => och(kun);
+chiqar();
+$("fon").play().catch(() => addEventListener("touchstart", () => $("fon").play(), { once: true }));
+/* ===== Suzib yuruvchi zarrachalar ===== */
+const kanvas = $("yulduz"), ctx = kanvas.getContext("2d");
+const olcham = () => { kanvas.width = innerWidth; kanvas.height = innerHeight; };
+olcham(); addEventListener("resize", olcham);
+const zarra = Array.from({ length: 45 }, () => ({
+  x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+  r: Math.random() * 3 + 1, v: Math.random() * 0.6 + 0.2, f: Math.random() * 6 }));
+(function harakat(t = 0) {
+  ctx.clearRect(0, 0, kanvas.width, kanvas.height);
+  zarra.forEach(z => {
+    z.y -= z.v; z.x += Math.sin(t / 900 + z.f) * 0.3;
+    if (z.y < -5) { z.y = kanvas.height + 5; z.x = Math.random() * kanvas.width; }
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7);
+    ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.35 * Math.sin(t / 500 + z.f)})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(harakat);
+})();
+</script>
+</body>
+</html>
